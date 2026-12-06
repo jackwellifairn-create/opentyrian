@@ -6,21 +6,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/opendingux/retro-toolchain/toolchain:latest
     steps:
       - name: Checkout OpenTyrian
         uses: actions/checkout@v4
 
-      - name: Install host tools
+      - name: Install data fetch tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y squashfs-tools wget unzip python3 python3-pil
-
-      - name: Download OpenDingux Beta Toolchain
-        run: |
-          wget -q http://od.abstraction.se/opendingux/opendingux-gcw0-toolchain.2020-10-01.tar.gz
-          sudo mkdir -p /opt
-          sudo tar -xzf opendingux-gcw0-toolchain.2020-10-01.tar.gz -C /opt
-          cd /opt/gcw0-toolchain && sudo ./relocate-sdk.sh
+          apt-get update && apt-get install -y wget unzip python3 python3-pil squashfs-tools
 
       - name: Cross-compile OpenTyrian
         run: |
