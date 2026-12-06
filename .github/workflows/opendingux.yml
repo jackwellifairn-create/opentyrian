@@ -17,7 +17,7 @@ jobs:
 
       - name: Download & Setup Official OpenDingux Toolchain
         run: |
-          wget -q https://github.com -O gcw0-toolchain.tar.xz
+          wget -q https://github.com/OpenDingux/buildroot/releases/download/od-2022.09.22/opendingux-gcw0-toolchain.2022-09-22.tar.xz -O gcw0-toolchain.tar.xz
           sudo mkdir -p /opt/gcw0-toolchain
           sudo chown -R "${USER}:" /opt/gcw0-toolchain
           tar -xJf gcw0-toolchain.tar.xz --strip-components=1 -C /opt/gcw0-toolchain
