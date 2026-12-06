@@ -27,7 +27,7 @@ jobs:
         run: |
           export PATH="/opt/gcw0-toolchain/usr/bin:$PATH"
           make -j$(nproc) \
-            CC=mipsel-gcw0-linux-musl-gcc \
+            CC=mipsel-gcw0-linux-uclibc-gcc \
             PKG_CONFIG=/opt/gcw0-toolchain/usr/bin/pkg-config \
             WITH_NETWORK=false \
             TYRIAN_DIR=/usr/share/opentyrian
