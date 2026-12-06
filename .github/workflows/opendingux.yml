@@ -12,30 +12,46 @@ jobs:
       - name: Checkout OpenTyrian
         uses: actions/checkout@v4
 
-      - name: Install data fetch tools
+      - name: Install host tools
         run: |
           apt-get update && apt-get install -y wget unzip python3 python3-pil squashfs-tools
 
       - name: Cross-compile OpenTyrian
         run: |
-          export PATH="/opt/gcw0-toolchain/usr/bin:$PATH"
+          GCC_BIN=$(find /opt -type f -name "mipsel-gcw0-*-gcc" | head -n 1)
+          if [ -z "$GCC_BIN" ]; then
+            echo "GCW0 compiler not found! Available compilers:"
+            find /opt -type f -name "*gcc"
+            exit 1
+          fi
+          TOOLCHAIN_BIN=$(dirname "$GCC_BIN")
+          PKG_CONFIG_BIN=$(find "$TOOLCHAIN_BIN" -name "*pkg-config" | head -n 1)
+          export PATH="$TOOLCHAIN_BIN:$PATH"
+
+          echo "Using compiler: $GCC_BIN"
+          echo "Using pkg-config: $PKG_CONFIG_BIN"
+
           make -j$(nproc) \
-            CC=mipsel-linux-gcc \
-            PKG_CONFIG=/opt/gcw0-toolchain/usr/bin/pkg-config \
-            TYRIAN_DIR=.
+            CC="$(basename "$GCC_BIN")" \
+            PKG_CONFIG="$PKG_CONFIG_BIN" \
+            WITH_NETWORK=false \
+            TYRIAN_DIR=/usr/share/opentyrian
 
       - name: Fetch Tyrian 2.1 Data & Icon
         run: |
+          mkdir -p opk_root/data
           chmod +x get_data.sh
-          ./get_data.sh
+          ./get_data.sh opk_root/data
           python3 make_icon.py || true
 
       - name: Package OPK
         run: |
-          mkdir -p opk_root
           cp opentyrian opk_root/
-          cp -r data/* opk_root/
-          cp linux/opentyrian.png opk_root/icon.png || cp opentyrian.png opk_root/icon.png || true
+          if [ -f opentyrian.png ]; then
+            cp opentyrian.png opk_root/opentyrian.png
+          elif [ -f linux/opentyrian.png ]; then
+            cp linux/opentyrian.png opk_root/opentyrian.png
+          fi
 
           cat << 'EOF' > opk_root/default.gcw0.desktop
           [Desktop Entry]
@@ -45,7 +61,7 @@ jobs:
           Terminal=false
           Type=Application
           StartupNotify=true
-          Icon=icon
+          Icon=opentyrian
           Categories=games;
           X-OD-NeedsDownscaling=true
           EOF
